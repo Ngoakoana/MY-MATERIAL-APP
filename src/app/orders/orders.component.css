@@ -1,0 +1,21 @@
+
+
+/* Orders component specific styles */
+.modal-grid { display:grid; grid-template-columns: 1fr 340px; gap:1rem; }
+.modal-content.large { max-width:1000px; }
+.items-section h4 { margin:0 0 0.5rem 0; }
+.item-form { display:grid; grid-template-columns: 1fr 80px 100px 100px auto; gap:0.5rem; align-items:center; margin-bottom:0.75rem; }
+.item-form .readonly { color:var(--muted); }
+.add-item-btn { align-self:stretch; }
+.order-sidebar { padding:1rem; }
+.totals-card { padding:1rem; }
+.items-list th, .items-list td { padding:0.5rem; }
+.totals { margin-top:1rem; max-width:360px; margin-left:auto; }
+.total-row { display:flex; justify-content:space-between; padding:0.5rem 0; color:var(--muted); }
+.total-row.final { font-weight:700; color:var(--primary-700); border-top:1px dashed rgba(15,23,42,0.04); padding-top:0.75rem; margin-top:0.75rem; }
+
+@media (max-width:900px) {
+  .item-form { grid-template-columns: 1fr 70px 90px 90px auto; }
+  .modal-grid { grid-template-columns: 1fr; }
+  .order-sidebar { order: 2; }
+}

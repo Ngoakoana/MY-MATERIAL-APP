@@ -1,0 +1,17 @@
+/* Dashboard-specific visuals kept small */
+.stats-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:1rem; margin-bottom:1.25rem; }
+.stat-card { padding:1rem 1.25rem; border-radius:12px; display:flex; align-items:center; gap:1rem; transition: transform 0.15s ease, box-shadow 0.15s ease; box-shadow: var(--elevation-1); }
+.stat-card:hover { transform: translateY(-6px); box-shadow: var(--elevation-2); }
+.stat-card.warning { border-left: 4px solid var(--warning); }
+.stat-card.success { border-left: 4px solid var(--success); }
+.stat-card.info { border-left: 4px solid var(--accent); }
+.stat-icon { width:56px; height:56px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.35rem; }
+.stat-content h3 { margin:0; font-size:1.6rem; font-weight:800; color:var(--primary-600); }
+.stat-content p { margin:0.25rem 0 0 0; color:var(--muted); font-size:0.95rem; font-weight:600; }
+.clickable-row { cursor: pointer; }
+.clickable-row:hover { background: rgba(37,99,235,0.03); }
+.panel { padding:1rem; border-radius:var(--radius-md); box-shadow:var(--elevation-1); }
+
+@media (max-width: 768px) {
+  .stats-grid { grid-template-columns: 1fr; }
+}

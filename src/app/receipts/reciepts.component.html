@@ -1,0 +1,98 @@
+<div class="receipts">
+  <div class="page-header">
+    <h2>Receipts</h2>
+    <button class="btn btn-primary" (click)="openForm()">+ New Receipt</button>
+  </div>
+
+  <div *ngIf="loading" class="loading">Loading receipts...</div>
+
+  <div *ngIf="!loading && receipts.length === 0" class="empty-state">
+    No receipts yet. Create your first receipt.
+  </div>
+
+  <div *ngIf="!loading && receipts.length > 0" class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Receipt #</th>
+          <th>Order #</th>
+          <th>Customer</th>
+          <th>Payment Date</th>
+          <th>Amount</th>
+          <th>Method</th>
+          <th>Reference</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let receipt of receipts">
+          <td class="font-mono">{{receipt.receipt_number}}</td>
+          <td class="font-mono">{{receipt.orders?.order_number}}</td>
+          <td>{{receipt.orders?.customers?.name}}</td>
+          <td>{{receipt.payment_date | date}}</td>
+          <td>${{receipt.amount.toFixed(2)}}</td>
+          <td>{{receipt.payment_method}}</td>
+          <td>{{receipt.reference_number || '-'}}</td>
+          <td>
+            <button class="btn-icon" (click)="deleteReceipt(receipt.id)" title="Delete">🗑️</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal" *ngIf="showForm" (click)="closeForm()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>New Receipt</h3>
+      <button class="btn-close" (click)="closeForm()">×</button>
+    </div>
+
+    <form (ngSubmit)="saveReceipt()" class="form">
+      <div class="form-group">
+        <label>Order *</label>
+        <select [(ngModel)]="formData.order_id" (change)="onOrderSelect()" name="order" required class="form-input">
+          <option value="">Select Order</option>
+          <option *ngFor="let order of orders" [value]="order.id">{{order.order_number}} - {{order.customers?.name}} (${{order.total.toFixed(2)}})</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Payment Date *</label>
+          <input type="date" [(ngModel)]="formData.payment_date" name="payment_date" required class="form-input">
+        </div>
+
+        <div class="form-group">
+          <label>Amount *</label>
+          <input type="number" [(ngModel)]="formData.amount" name="amount" required min="0" step="0.01" class="form-input">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Payment Method *</label>
+          <select [(ngModel)]="formData.payment_method" name="payment_method" required class="form-input">
+            <option *ngFor="let method of paymentMethods" [value]="method.value">{{method.label}}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Reference Number</label>
+          <input type="text" [(ngModel)]="formData.reference_number" name="reference_number" class="form-input">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea [(ngModel)]="formData.notes" name="notes" rows="3" class="form-input"></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create Receipt</button>
+      </div>
+    </form>
+  </div>
+</div>
+

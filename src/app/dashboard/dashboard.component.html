@@ -1,0 +1,106 @@
+<div class="dashboard">
+  <h2>Dashboard</h2>
+
+  <div *ngIf="loading" class="loading">Loading...</div>
+
+  <div *ngIf="!loading">
+    <div class="stats-grid">
+      <div class="stat-card" (click)="goToMaterials()" role="button" tabindex="0">
+        <div class="stat-icon">📦</div>
+        <div class="stat-content">
+          <h3>{{stats.totalMaterials}}</h3>
+          <p>Total Materials</p>
+        </div>
+      </div>
+
+      <div class="stat-card warning" (click)="goToMaterials(true)" role="button" tabindex="0">
+        <div class="stat-icon">⚠️</div>
+        <div class="stat-content">
+          <h3>{{stats.lowStockItems}}</h3>
+          <p>Low Stock Items</p>
+        </div>
+      </div>
+
+      <div class="stat-card" (click)="goToMaterials()" role="button" tabindex="0">
+        <div class="stat-icon">✅</div>
+        <div class="stat-content">
+          <h3>{{stats.inStockMaterials}}</h3>
+          <p>In Stock</p>
+        </div>
+      </div>
+
+      <div class="stat-card" (click)="goToOrders()" role="button" tabindex="0">
+        <div class="stat-icon">🛒</div>
+        <div class="stat-content">
+          <h3>{{stats.totalOrders}}</h3>
+          <p>Total Orders</p>
+        </div>
+      </div>
+
+      <div class="stat-card" (click)="goToQuotations()" role="button" tabindex="0">
+        <div class="stat-icon">📝</div>
+        <div class="stat-content">
+          <h3>{{stats.pendingQuotations}}</h3>
+          <p>Pending Quotations</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="dashboard-content">
+      <div class="panel">
+        <h3>Recent Orders</h3>
+        <div *ngIf="stats.recentOrders.length === 0" class="empty-state">
+          No orders yet
+        </div>
+        <div class="table-responsive" *ngIf="stats.recentOrders.length > 0">
+          <table>
+            <thead>
+              <tr>
+                <th>Order Number</th>
+                <th>Customer</th>
+                <th>Status</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let order of stats.recentOrders" (click)="viewOrder(order)" role="button" tabindex="0" class="clickable-row">
+                <td>{{order.order_number}}</td>
+                <td>{{order.customers?.name || 'N/A'}}</td>
+                <td><span class="badge" [class]="'badge-' + order.status">{{order.status}}</span></td>
+                <td>${{order.total.toFixed(2)}}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Low Stock Alert</h3>
+        <div *ngIf="stats.lowStockMaterials.length === 0" class="empty-state success">
+          All materials are well stocked
+        </div>
+        <div class="table-responsive" *ngIf="stats.lowStockMaterials.length > 0">
+          <table>
+            <thead>
+              <tr>
+                <th>Material</th>
+                <th>SKU</th>
+                <th>Current</th>
+                <th>Min Level</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let material of stats.lowStockMaterials" (click)="viewMaterial(material)" role="button" tabindex="0" class="clickable-row">
+                <td>{{material.name}}</td>
+                <td>{{material.sku}}</td>
+                <td class="warning-text">{{material.quantity}} {{material.unit}}</td>
+                <td>{{material.min_quantity}} {{material.unit}}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

@@ -1,0 +1,29 @@
+/* Delivery Notes styles — use global theme variables */
+.page-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; }
+.page-header h2 { margin:0; color:var(--primary-600); font-size:1.25rem; font-weight:700; }
+
+.loading, .empty-state { text-align:center; color:var(--muted); padding:2rem; }
+
+.table-responsive { background:var(--card-bg); border-radius:var(--radius-md); box-shadow:var(--elevation-1); overflow:hidden; }
+table { width:100%; border-collapse:collapse; }
+th { text-align:left; padding:1rem; background:#fbfdff; color:var(--muted); font-weight:700; font-size:0.85rem; }
+td { padding:1rem; border-top:1px solid rgba(15,23,42,0.04); color:var(--primary-700); }
+
+.badge { display:inline-block; padding:0.25rem 0.65rem; border-radius:12px; font-size:0.75rem; font-weight:700; text-transform:uppercase; }
+.badge-pending { background:#fff7ed; color:var(--warning); }
+.badge-delivered { background:#e8f5e9; color:var(--success); }
+.badge-returned { background:#fff3f2; color:var(--danger); }
+
+.modal { position:fixed; inset:0; background:rgba(2,6,23,0.45); display:flex; align-items:center; justify-content:center; z-index:1000; padding:1rem; }
+.modal-content { background:var(--card-bg); border-radius:var(--radius-md); max-width:700px; width:100%; max-height:90vh; overflow-y:auto; box-shadow:var(--elevation-2); }
+.modal-header { display:flex; justify-content:space-between; align-items:center; padding:1rem; border-bottom:1px solid rgba(15,23,42,0.04); }
+.btn-close { background:transparent; border:none; font-size:1.75rem; color:var(--muted); cursor:pointer; padding:0; width:36px; height:36px; }
+
+.form { padding:1rem; }
+.form-group label { display:block; margin-bottom:0.5rem; color:var(--muted); font-weight:600; font-size:0.875rem; }
+.form-input { width:100%; padding:0.65rem; border:2px solid rgba(15,23,42,0.04); border-radius:8px; }
+.form-actions { display:flex; justify-content:flex-end; gap:1rem; margin-top:1rem; padding-top:1rem; border-top:1px solid rgba(15,23,42,0.04); }
+
+@media (max-width:768px) {
+	.page-header { flex-direction:column; align-items:flex-start; gap:1rem; }
+}

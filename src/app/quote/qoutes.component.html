@@ -1,0 +1,139 @@
+<div class="quotations">
+  <div class="page-header">
+    <h2>Quotations</h2>
+    <button class="btn btn-primary" (click)="openForm()">+ New Quotation</button>
+  </div>
+
+  <div *ngIf="loading" class="loading">Loading quotations...</div>
+
+  <div *ngIf="!loading && quotations.length === 0" class="empty-state">
+    No quotations yet. Create your first quotation.
+  </div>
+
+  <div *ngIf="!loading && quotations.length > 0" class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Quote #</th>
+          <th>Customer</th>
+          <th>Status</th>
+          <th>Valid Until</th>
+          <th>Total</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let quote of quotations">
+          <td class="font-mono">{{quote.quote_number}}</td>
+          <td>{{quote.customers?.name}}</td>
+          <td><span class="badge" [class]="'badge-' + quote.status">{{quote.status}}</span></td>
+          <td>{{quote.valid_until | date}}</td>
+          <td>${{quote.total.toFixed(2)}}</td>
+          <td>{{quote.created_at | date:'short'}}</td>
+          <td>
+            <button class="btn-icon" (click)="deleteQuotation(quote.id)" title="Delete">🗑️</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal" *ngIf="showForm" (click)="closeForm()">
+  <div class="modal-content large" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>New Quotation</h3>
+      <button class="btn-close" (click)="closeForm()">×</button>
+    </div>
+
+    <form (ngSubmit)="saveQuotation()" class="form">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Customer *</label>
+          <select [(ngModel)]="formData.customer_id" name="customer" required class="form-input">
+            <option value="">Select Customer</option>
+            <option *ngFor="let customer of customers" [value]="customer.id">{{customer.name}}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Valid Until *</label>
+          <input type="date" [(ngModel)]="formData.valid_until" name="valid_until" required class="form-input">
+        </div>
+
+        <div class="form-group">
+          <label>Status</label>
+          <select [(ngModel)]="formData.status" name="status" class="form-input">
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+            <option value="expired">Expired</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="items-section">
+        <h4>Add Items</h4>
+        <div class="item-form">
+          <select [(ngModel)]="newItem.material_id" (change)="onMaterialSelect()" name="material" class="form-input">
+            <option value="">Select Material</option>
+            <option *ngFor="let material of materials" [value]="material.id">{{material.name}} - ${{material.unit_price}}</option>
+          </select>
+          <input type="number" [(ngModel)]="newItem.quantity" (input)="calculateItemTotal()" name="quantity" min="1" placeholder="Qty" class="form-input">
+          <input type="number" [(ngModel)]="newItem.unit_price" (input)="calculateItemTotal()" name="price" min="0" step="0.01" placeholder="Price" class="form-input">
+          <input type="number" [value]="newItem.total" readonly placeholder="Total" class="form-input readonly">
+          <button type="button" (click)="addItem()" class="btn btn-primary">Add</button>
+        </div>
+
+        <div *ngIf="formData.items && formData.items.length > 0" class="items-list">
+          <table>
+            <thead>
+              <tr>
+                <th>Material</th>
+                <th>Quantity</th>
+                <th>Unit Price</th>
+                <th>Total</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of formData.items; let i = index">
+                <td>{{getMaterialName(item.material_id)}}</td>
+                <td>{{item.quantity}}</td>
+                <td>${{item.unit_price.toFixed(2)}}</td>
+                <td>${{item.total.toFixed(2)}}</td>
+                <td><button type="button" (click)="removeItem(i)" class="btn-icon">×</button></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="totals">
+            <div class="total-row">
+              <span>Subtotal:</span>
+              <span>${{formData.subtotal.toFixed(2)}}</span>
+            </div>
+            <div class="total-row">
+              <span>Tax (10%):</span>
+              <span>${{formData.tax.toFixed(2)}}</span>
+            </div>
+            <div class="total-row final">
+              <span>Total:</span>
+              <span>${{formData.total.toFixed(2)}}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea [(ngModel)]="formData.notes" name="notes" rows="3" class="form-input"></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create Quotation</button>
+      </div>
+    </form>
+  </div>
+</div>
+

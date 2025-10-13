@@ -1,0 +1,137 @@
+<div class="orders">
+  <div class="page-header">
+    <h2>Orders</h2>
+    <button class="btn btn-primary" (click)="openForm()">+ New Order</button>
+  </div>
+
+  <div *ngIf="loading" class="loading">Loading orders...</div>
+
+  <div *ngIf="!loading && orders.length === 0" class="empty-state">
+    No orders yet. Create your first order.
+  </div>
+
+  <div *ngIf="!loading && orders.length > 0" class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Order #</th>
+          <th>Customer</th>
+          <th>Order Date</th>
+          <th>Status</th>
+          <th>Total</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let order of orders">
+          <td class="font-mono">{{order.order_number}}</td>
+          <td>{{order.customers?.name}}</td>
+          <td>{{order.order_date | date}}</td>
+          <td>
+            <select [(ngModel)]="order.status" (change)="updateOrderStatus(order.id, order.status)" class="status-select">
+              <option value="pending">Pending</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="processing">Processing</option>
+              <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </td>
+          <td>${{order.total.toFixed(2)}}</td>
+          <td>{{order.created_at | date:'short'}}</td>
+          <td>
+            <button class="btn-icon" (click)="deleteOrder(order.id)" title="Delete">🗑️</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal" *ngIf="showForm" (click)="closeForm()">
+  <div class="modal-content large" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>New Order</h3>
+      <button class="btn-close" (click)="closeForm()">×</button>
+    </div>
+
+    <div class="modal-grid">
+      <form (ngSubmit)="saveOrder()" class="form form-column">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Customer *</label>
+            <select [(ngModel)]="formData.customer_id" name="customer" required class="form-input">
+              <option value="">Select Customer</option>
+              <option *ngFor="let customer of customers" [value]="customer.id">{{customer.name}}</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Order Date *</label>
+            <input type="date" [(ngModel)]="formData.order_date" name="order_date" required class="form-input">
+          </div>
+
+          <div class="form-group">
+            <label>Delivery Date</label>
+            <input type="date" [(ngModel)]="formData.delivery_date" name="delivery_date" class="form-input">
+          </div>
+        </div>
+
+        <div class="items-section">
+          <h4>Add Items</h4>
+          <div class="item-form">
+            <select [(ngModel)]="newItem.material_id" (change)="onMaterialSelect()" name="material" class="form-input">
+              <option value="">Select Material</option>
+              <option *ngFor="let material of materials" [value]="material.id">{{material.name}} - ${{material.unit_price}}</option>
+            </select>
+            <input type="number" [(ngModel)]="newItem.quantity" (input)="calculateItemTotal()" name="quantity" min="1" placeholder="Qty" class="form-input">
+            <input type="number" [(ngModel)]="newItem.unit_price" (input)="calculateItemTotal()" name="price" min="0" step="0.01" placeholder="Price" class="form-input">
+            <input type="number" [value]="newItem.total" readonly placeholder="Total" class="form-input readonly">
+            <button type="button" (click)="addItem()" class="btn btn-primary add-item-btn">Add</button>
+          </div>
+
+          <div *ngIf="formData.items && formData.items.length > 0" class="items-list">
+            <table>
+              <thead>
+                <tr>
+                  <th>Material</th>
+                  <th>Quantity</th>
+                  <th>Unit Price</th>
+                  <th>Total</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of formData.items; let i = index">
+                  <td>{{getMaterialName(item.material_id)}}</td>
+                  <td>{{item.quantity}}</td>
+                  <td>${{item.unit_price.toFixed(2)}}</td>
+                  <td>${{item.total.toFixed(2)}}</td>
+                  <td><button type="button" (click)="removeItem(i)" class="btn-icon">×</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Notes</label>
+          <textarea [(ngModel)]="formData.notes" name="notes" rows="3" class="form-input"></textarea>
+        </div>
+      </form>
+
+      <aside class="order-sidebar">
+        <div class="totals-card">
+          <h4>Summary</h4>
+          <div class="total-row"><span>Subtotal</span><strong>${{formData.subtotal.toFixed(2)}}</strong></div>
+          <div class="total-row"><span>Tax (10%)</span><strong>${{formData.tax.toFixed(2)}}</strong></div>
+          <div class="total-row final"><span>Total</span><strong>${{formData.total.toFixed(2)}}</strong></div>
+          <div style="margin-top:1rem; display:flex; gap:0.5rem;">
+            <button type="button" class="btn btn-secondary" (click)="closeForm()">Cancel</button>
+            <button type="button" class="btn btn-primary" (click)="saveOrder()">Create Order</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+

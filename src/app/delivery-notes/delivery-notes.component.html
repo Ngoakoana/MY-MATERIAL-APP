@@ -1,0 +1,91 @@
+<div class="delivery-notes">
+  <div class="page-header">
+    <h2>Delivery Notes</h2>
+    <button class="btn btn-primary" (click)="openForm()">+ New Delivery Note</button>
+  </div>
+
+  <div *ngIf="loading" class="loading">Loading delivery notes...</div>
+
+  <div *ngIf="!loading && deliveryNotes.length === 0" class="empty-state">
+    No delivery notes yet. Create your first delivery note.
+  </div>
+
+  <div *ngIf="!loading && deliveryNotes.length > 0" class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Delivery #</th>
+          <th>Order #</th>
+          <th>Customer</th>
+          <th>Delivery Date</th>
+          <th>Recipient</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let note of deliveryNotes">
+          <td class="font-mono">{{note.delivery_number}}</td>
+          <td class="font-mono">{{note.orders?.order_number}}</td>
+          <td>{{note.orders?.customers?.name}}</td>
+          <td>{{note.delivery_date | date}}</td>
+          <td>{{note.recipient_name}}</td>
+          <td><span class="badge" [class]="'badge-' + note.status">{{note.status}}</span></td>
+          <td>
+            <button class="btn-icon" (click)="deleteDeliveryNote(note.id)" title="Delete">🗑️</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal" *ngIf="showForm" (click)="closeForm()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>New Delivery Note</h3>
+      <button class="btn-close" (click)="closeForm()">×</button>
+    </div>
+
+    <form (ngSubmit)="saveDeliveryNote()" class="form">
+      <div class="form-group">
+        <label>Order *</label>
+        <select [(ngModel)]="formData.order_id" (change)="onOrderSelect()" name="order" required class="form-input">
+          <option value="">Select Order</option>
+          <option *ngFor="let order of orders" [value]="order.id">{{order.order_number}} - {{order.customers?.name}}</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Delivery Date *</label>
+          <input type="date" [(ngModel)]="formData.delivery_date" name="delivery_date" required class="form-input">
+        </div>
+
+        <div class="form-group">
+          <label>Recipient Name *</label>
+          <input type="text" [(ngModel)]="formData.recipient_name" name="recipient_name" required class="form-input">
+        </div>
+
+        <div class="form-group">
+          <label>Status</label>
+          <select [(ngModel)]="formData.status" name="status" class="form-input">
+            <option value="pending">Pending</option>
+            <option value="delivered">Delivered</option>
+            <option value="returned">Returned</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea [(ngModel)]="formData.notes" name="notes" rows="3" class="form-input"></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create Delivery Note</button>
+      </div>
+    </form>
+  </div>
+</div>
+

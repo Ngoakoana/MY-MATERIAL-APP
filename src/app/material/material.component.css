@@ -1,0 +1,12 @@
+
+
+/* Material component specific tweaks */
+.search-bar { margin-bottom:1rem; }
+.search-input { width:100%; max-width:520px; padding:0.65rem 1rem; border:2px solid rgba(15,23,42,0.04); border-radius:8px; }
+.low-stock-row { background:#fffaf0; }
+.text-sm { font-size:0.875rem; color:var(--muted); margin-top:0.25rem; }
+.warning-text { color:var(--warning); font-weight:600; }
+.actions { display:flex; gap:0.5rem; }
+.font-mono { font-family: 'Courier New', monospace; font-weight:600; }
+
+@media (max-width:768px) { .form-row { grid-template-columns:1fr; } }

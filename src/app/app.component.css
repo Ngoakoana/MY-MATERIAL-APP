@@ -1,0 +1,7 @@
+/* App component spacing */
+.app-header .container { display:flex; align-items:center; justify-content:space-between; }
+.brand { font-weight:800; font-size:1.05rem; }
+
+/* Landing full-bleed container when landing page is active */
+.landing-main { min-height: 100vh; display:flex; flex-direction:column; }
+

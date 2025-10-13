@@ -1,0 +1,64 @@
+<div class="customers">
+  <div class="page-header">
+    <h2>Customers</h2>
+    <button class="btn btn-primary" (click)="openForm()">+ Add Customer</button>
+  </div>
+
+  <div *ngIf="loading" class="loading">Loading customers...</div>
+
+  <div *ngIf="!loading && customers.length === 0" class="empty-state">
+    No customers found. Add your first customer to get started.
+  </div>
+
+  <div *ngIf="!loading && customers.length > 0" class="customers-grid">
+    <div class="customer-card" *ngFor="let customer of customers">
+      <div class="customer-info">
+        <h3>{{customer.name}}</h3>
+        <p *ngIf="customer.email"><strong>Email:</strong> {{customer.email}}</p>
+        <p *ngIf="customer.phone"><strong>Phone:</strong> {{customer.phone}}</p>
+        <p *ngIf="customer.address"><strong>Address:</strong> {{customer.address}}</p>
+      </div>
+      <div class="customer-actions">
+        <button class="btn-icon" (click)="editCustomer(customer)" title="Edit">✏️</button>
+  <button class="btn-icon" (click)="deleteCustomer(customer.id)" title="Delete">🗑️</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" *ngIf="showForm" (click)="closeForm()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{editingId ? 'Edit Customer' : 'Add New Customer'}}</h3>
+      <button class="btn-close" (click)="closeForm()">×</button>
+    </div>
+
+    <form (ngSubmit)="saveCustomer()" class="form">
+      <div class="form-group">
+        <label>Customer Name *</label>
+        <input type="text" [(ngModel)]="formData.name" name="name" required class="form-input">
+      </div>
+
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" [(ngModel)]="formData.email" name="email" class="form-input">
+      </div>
+
+      <div class="form-group">
+        <label>Phone</label>
+        <input type="tel" [(ngModel)]="formData.phone" name="phone" class="form-input">
+      </div>
+
+      <div class="form-group">
+        <label>Address</label>
+        <textarea [(ngModel)]="formData.address" name="address" rows="3" class="form-input"></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="btn btn-primary">{{editingId ? 'Update' : 'Create'}}</button>
+      </div>
+    </form>
+  </div>
+</div>
+
