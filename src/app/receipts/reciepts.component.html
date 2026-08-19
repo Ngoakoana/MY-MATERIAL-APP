@@ -1,13 +1,43 @@
 <div class="receipts">
   <div class="page-header">
-    <h2>Receipts</h2>
-    <button class="btn btn-primary" (click)="openForm()">+ New Receipt</button>
+    <div>
+      <div class="eyebrow">Cash flow control</div>
+      <h2>Receipts</h2>
+      <p class="page-intro">Capture a receipt, check the details, and keep every payment traceable.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-scan" (click)="openScanner(); receiptFile.click()">⌁ Scan receipt</button>
+      <button class="btn btn-primary" (click)="openForm()">+ New receipt</button>
+    </div>
   </div>
+
+  <input #receiptFile type="file" accept="image/*,.pdf" capture="environment" hidden (change)="onReceiptFileSelected($event)">
+
+  <section class="scan-panel" [class.has-preview]="scanPreview">
+    <div class="scan-copy">
+      <span class="scan-kicker">Receipt capture</span>
+      <h3>Turn paper into a payment record.</h3>
+      <p>Use a phone camera or upload a file. Review the captured document before saving it to your books.</p>
+      <div class="scan-actions">
+        <button class="btn btn-light" (click)="receiptFile.click()">Choose file</button>
+        <span class="small">JPG, PNG or PDF</span>
+      </div>
+    </div>
+    <div class="scan-preview" *ngIf="scanPreview; else scanPlaceholder">
+      <img [src]="scanPreview" [alt]="scanFileName || 'Receipt preview'">
+      <div class="preview-meta"><strong>{{scanFileName}}</strong><button class="btn-link" (click)="clearScan()">Remove</button></div>
+    </div>
+    <ng-template #scanPlaceholder>
+      <div class="scan-placeholder"><span class="scan-icon">▣</span><strong>{{scanStatus === 'reading' ? 'Reading file...' : 'Your document preview appears here'}}</strong><span>Private to this browser until you save</span></div>
+    </ng-template>
+  </section>
+
+  <div class="section-heading"><div><span class="eyebrow">Workspace</span><h3>Saved receipts</h3></div><span class="count-pill">{{receipts.length}} records</span></div>
 
   <div *ngIf="loading" class="loading">Loading receipts...</div>
 
   <div *ngIf="!loading && receipts.length === 0" class="empty-state">
-    No receipts yet. Create your first receipt.
+    No receipts yet. Scan a paper receipt or create one manually.
   </div>
 
   <div *ngIf="!loading && receipts.length > 0" class="table-responsive">

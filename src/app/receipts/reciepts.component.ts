@@ -12,6 +12,9 @@ import { FormsModule } from '@angular/forms';
 export class RecieptsComponent {
   loading = false;
   receipts: any[] = [];
+  scanPreview = '';
+  scanFileName = '';
+  scanStatus = 'ready';
 
   orders: any[] = [
     { id: 'o1', order_number: 'ORD-1001', customers: { name: 'ACME Corp' }, total: 250.0 },
@@ -46,6 +49,34 @@ export class RecieptsComponent {
 
   closeForm() {
     this.showForm = false;
+  }
+
+  openScanner() {
+    this.scanStatus = 'ready';
+    this.scanPreview = '';
+    this.scanFileName = '';
+  }
+
+  onReceiptFileSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    this.scanFileName = file.name;
+    this.scanStatus = 'reading';
+    const reader = new FileReader();
+    reader.onload = () => {
+      this.scanPreview = String(reader.result || '');
+      this.scanStatus = 'review';
+      this.formData.notes = `Captured from ${file.name}`;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  clearScan() {
+    this.scanPreview = '';
+    this.scanFileName = '';
+    this.scanStatus = 'ready';
   }
 
   onOrderSelect() {

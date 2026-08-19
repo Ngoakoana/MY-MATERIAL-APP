@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ExportService } from '../../export.service';
 
 @Component({
   selector: 'app-material',
@@ -10,6 +11,7 @@ import { FormsModule } from '@angular/forms';
   styleUrls: ['./material.component.css']
 })
 export class MaterialComponent {
+  private exporter = new ExportService();
   loading = false;
   searchTerm = '';
 
@@ -28,6 +30,19 @@ export class MaterialComponent {
   units = ['pcs', 'm', 'kg', 'litre'];
 
   formData: any = this.emptyForm();
+
+  downloadMaterials() {
+    this.exporter.downloadCsv('materials', this.filteredMaterials, [
+      { header: 'SKU', value: material => material.sku },
+      { header: 'Name', value: material => material.name },
+      { header: 'Category', value: material => material.category },
+      { header: 'Quantity', value: material => material.quantity },
+      { header: 'Unit', value: material => material.unit },
+      { header: 'Minimum Quantity', value: material => material.min_quantity },
+      { header: 'Unit Price', value: material => material.unit_price },
+      { header: 'Status', value: material => this.isLowStock(material) ? 'Low Stock' : 'In Stock' }
+    ]);
+  }
 
   emptyForm() {
     return {
@@ -59,7 +74,7 @@ export class MaterialComponent {
   }
 
   isLowStock(material: any) {
-    return Number(material.quantity || 0) < Number(material.min_quantity || 0);
+    return Number(material.quantity || 0) <= Number(material.min_quantity || 0);
   }
 
   openForm() {

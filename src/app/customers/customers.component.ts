@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ExportService } from '../../export.service';
 
 @Component({
   selector: 'app-customers',
@@ -10,6 +11,7 @@ import { FormsModule } from '@angular/forms';
   styleUrls: ['./customers.component.css']
 })
 export class CustomersComponent {
+  private exporter = new ExportService();
   // UI state
   customers: any[] = [];
   loading = false;
@@ -21,6 +23,16 @@ export class CustomersComponent {
     address: ''
   };
   editingId: string | null = null;
+
+  downloadCustomers() {
+    this.exporter.downloadCsv('customers', this.customers, [
+      { header: 'Name', value: customer => customer.name },
+      { header: 'Email', value: customer => customer.email },
+      { header: 'Phone', value: customer => customer.phone },
+      { header: 'Address', value: customer => customer.address },
+      { header: 'Created', value: customer => customer.created_at }
+    ]);
+  }
 
   // Open the create form
   openForm() {

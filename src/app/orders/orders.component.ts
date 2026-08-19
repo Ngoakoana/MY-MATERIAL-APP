@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ExportService } from '../../export.service';
 
 @Component({
   selector: 'app-orders',
@@ -10,6 +11,7 @@ import { FormsModule } from '@angular/forms';
   styleUrls: ['./orders.component.css']
 })
 export class OrdersComponent {
+  private exporter = new ExportService();
   loading = false;
   orders: any[] = [];
   customers: any[] = [
@@ -27,6 +29,20 @@ export class OrdersComponent {
   formData: any = this.newOrderForm();
 
   newItem: any = { material_id: '', quantity: 1, unit_price: 0, total: 0 };
+
+  downloadOrders() {
+    this.exporter.downloadCsv('orders', this.orders, [
+      { header: 'Order Number', value: order => order.order_number },
+      { header: 'Customer', value: order => order.customers?.name },
+      { header: 'Order Date', value: order => order.order_date },
+      { header: 'Delivery Date', value: order => order.delivery_date },
+      { header: 'Status', value: order => order.status },
+      { header: 'Subtotal', value: order => order.subtotal },
+      { header: 'Tax', value: order => order.tax },
+      { header: 'Total', value: order => order.total },
+      { header: 'Notes', value: order => order.notes }
+    ]);
+  }
 
   newOrderForm() {
     return {

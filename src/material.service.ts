@@ -90,7 +90,7 @@ export class MaterialService {
     const { data, error } = await this.supabase.client.from('materials').select('*');
     if (error) throw error;
     const rows = (data ?? []) as Material[];
-    return rows.filter(r => Number(r.quantity ?? 0) < Number(r.min_quantity ?? 0));
+    return rows.filter(r => Number(r.quantity ?? 0) <= Number(r.min_quantity ?? 0));
   }
 
   async getTransactions(materialId?: string): Promise<any[]> {

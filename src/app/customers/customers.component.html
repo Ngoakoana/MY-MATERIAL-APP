@@ -1,7 +1,10 @@
 <div class="customers">
   <div class="page-header">
     <h2>Customers</h2>
-    <button class="btn btn-primary" (click)="openForm()">+ Add Customer</button>
+    <div class="header-actions">
+      <button class="btn btn-secondary" (click)="downloadCustomers()" [disabled]="customers.length === 0">Download CSV</button>
+      <button class="btn btn-primary" (click)="openForm()">+ Add Customer</button>
+    </div>
   </div>
 
   <div *ngIf="loading" class="loading">Loading customers...</div>
